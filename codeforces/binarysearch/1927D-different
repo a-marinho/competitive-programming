@@ -1,0 +1,52 @@
+#include <algorithm>
+#include <iostream>
+#include <utility>
+#include <vector>
+
+using namespace std;
+
+void solve() {
+    int n;
+    cin >> n;
+    vector<int> v(n);
+    for (int i = 0; i < n; i++) cin >> v[i];
+
+    // Pré-processa os blocos de elementos iguais (1-indexado)
+    vector<pair<int, int>> blocos;
+    int inicio = 1;
+    for (int i = 1; i < n; i++) {
+        if (v[i] != v[i - 1]) {
+            blocos.push_back({inicio, i});
+            inicio = i + 1;
+        }
+    }
+    blocos.push_back({inicio, n}); // Fecha o último bloco!
+
+    int q;
+    cin >> q;
+    while (q--) {
+        int l, r;
+        cin >> l >> r;
+
+        // Acha o primeiro bloco cujo fim (.second) é >= l (ou seja, > l - 1)
+        auto it = upper_bound(
+            blocos.begin(), blocos.end(), l - 1,
+            [](int val, const pair<int, int>& p) {
+                return val < p.second;
+            }
+        );
+
+        // Se o bloco onde 'l' está termina em >= r, todos no intervalo [l, r] são iguais
+        if (it->second >= r) cout<<"-1 -1\n";
+        else cout<<l<<" "<<it->second + 1<<"\n";
+    }
+    cout<<"\n";
+}
+
+int main() {
+    ios::sync_with_stdio(false);
+    cin.tie(nullptr);
+    int t; cin >> t;
+    while (t--) solve();
+    return 0;
+}
